@@ -1,0 +1,639 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cadastro de Jovens – Campo</title>
+  <style>
+    /* ========== RESET & VARIABLES ========== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary:   #4f46e5;
+      --primary-d: #3730a3;
+      --accent:    #7c3aed;
+      --success:   #059669;
+      --danger:    #dc2626;
+      --bg:        #f1f5f9;
+      --card:      #ffffff;
+      --text:      #1e293b;
+      --muted:     #64748b;
+      --border:    #e2e8f0;
+      --radius:    14px;
+      --shadow:    0 4px 24px rgba(79,70,229,.12);
+    }
+    body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+    /* ========== TOPBAR ========== */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      color:#fff; padding:18px 24px;
+      display:flex; align-items:center; justify-content:space-between;
+      box-shadow:0 2px 12px rgba(79,70,229,.35);
+    }
+    .topbar .brand { display:flex; align-items:center; gap:10px; font-size:1.25rem; font-weight:700; }
+    .topbar .brand span.emoji { font-size:1.6rem; }
+    .nav-tabs { display:flex; gap:8px; }
+    .nav-tabs button {
+      background:rgba(255,255,255,.18); border:1.5px solid rgba(255,255,255,.35);
+      color:#fff; border-radius:8px; padding:7px 18px; cursor:pointer;
+      font-size:.9rem; font-weight:600; transition:.2s;
+    }
+    .nav-tabs button.active, .nav-tabs button:hover { background:rgba(255,255,255,.35); }
+
+    /* ========== CONTAINER ========== */
+    .container { max-width:900px; margin:0 auto; padding:32px 16px; }
+
+    /* ========== PAGES ========== */
+    .page { display:none; }
+    .page.active { display:block; }
+
+    /* ========== CARD ========== */
+    .card {
+      background:var(--card); border-radius:var(--radius);
+      box-shadow:var(--shadow); padding:32px;
+      animation: fadeUp .35s ease;
+    }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none} }
+
+    .card-header { margin-bottom:24px; }
+    .card-header h2 { font-size:1.4rem; color:var(--primary); }
+    .card-header p  { color:var(--muted); margin-top:4px; font-size:.95rem; }
+
+    /* ========== FORM ========== */
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    @media(max-width:600px){ .form-grid{grid-template-columns:1fr;} }
+    .form-group { display:flex; flex-direction:column; gap:6px; }
+    .form-group.full { grid-column:1/-1; }
+    label { font-weight:600; font-size:.88rem; color:var(--text); }
+    label span.req { color:var(--danger); margin-left:2px; }
+    input, select {
+      border:1.5px solid var(--border); border-radius:9px;
+      padding:11px 14px; font-size:.95rem; color:var(--text);
+      background:#fff; transition:.2s; outline:none;
+    }
+    input:focus, select:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(79,70,229,.12); }
+    input.error { border-color:var(--danger); }
+    .error-msg { color:var(--danger); font-size:.78rem; display:none; }
+    .error-msg.show { display:block; }
+
+    /* ========== BUTTONS ========== */
+    .btn {
+      display:inline-flex; align-items:center; gap:8px;
+      border:none; border-radius:9px; padding:11px 22px;
+      font-size:.95rem; font-weight:700; cursor:pointer; transition:.2s;
+    }
+    .btn-primary { background:linear-gradient(135deg,var(--primary),var(--accent)); color:#fff; }
+    .btn-primary:hover { opacity:.9; transform:translateY(-1px); }
+    .btn-success { background:var(--success); color:#fff; }
+    .btn-success:hover { opacity:.9; }
+    .btn-danger  { background:var(--danger); color:#fff; }
+    .btn-danger:hover { opacity:.9; }
+    .btn-outline { background:transparent; border:1.5px solid var(--primary); color:var(--primary); }
+    .btn-outline:hover { background:var(--primary); color:#fff; }
+    .btn-sm { padding:7px 14px; font-size:.82rem; }
+    .form-actions { margin-top:24px; display:flex; gap:12px; flex-wrap:wrap; }
+
+    /* ========== SHARE BOX ========== */
+    .share-box {
+      background:linear-gradient(135deg,#ede9fe,#e0e7ff);
+      border:1.5px solid #c4b5fd; border-radius:var(--radius);
+      padding:20px 24px; margin-top:28px;
+    }
+    .share-box h3 { color:var(--primary); font-size:1rem; margin-bottom:10px; }
+    .share-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .share-input {
+      flex:1; min-width:200px; border:1.5px solid #c4b5fd; border-radius:8px;
+      padding:9px 13px; font-size:.88rem; background:#fff; color:var(--muted);
+      cursor:default;
+    }
+    .copy-btn {
+      background:var(--primary); color:#fff; border:none; border-radius:8px;
+      padding:9px 16px; cursor:pointer; font-size:.88rem; font-weight:700; transition:.2s;
+      white-space:nowrap;
+    }
+    .copy-btn:hover { background:var(--primary-d); }
+    .copy-btn.copied { background:var(--success); }
+    .whatsapp-btn {
+      background:#25d366; color:#fff; border:none; border-radius:8px;
+      padding:9px 16px; cursor:pointer; font-size:.88rem; font-weight:700;
+      text-decoration:none; display:inline-flex; align-items:center; gap:6px;
+    }
+    .whatsapp-btn:hover { background:#1ebe5d; }
+
+    /* ========== SUCCESS TOAST ========== */
+    #toast {
+      position:fixed; bottom:28px; right:24px; z-index:9999;
+      background:#1e293b; color:#fff; border-radius:10px;
+      padding:14px 20px; font-size:.9rem; display:flex; align-items:center; gap:10px;
+      box-shadow:0 6px 24px rgba(0,0,0,.25); opacity:0; pointer-events:none;
+      transition:opacity .35s; max-width:340px;
+    }
+    #toast.show { opacity:1; pointer-events:auto; }
+
+    /* ========== STATS BAR ========== */
+    .stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+    @media(max-width:480px){ .stats-grid{grid-template-columns:1fr 1fr;} }
+    .stat-card {
+      background:var(--card); border-radius:var(--radius); padding:18px 20px;
+      box-shadow:var(--shadow); text-align:center;
+    }
+    .stat-card .number { font-size:2.2rem; font-weight:800; color:var(--primary); line-height:1; }
+    .stat-card .label  { font-size:.8rem; color:var(--muted); margin-top:4px; font-weight:600; text-transform:uppercase; }
+
+    /* ========== TABLE ========== */
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    thead tr { background:linear-gradient(135deg,var(--primary),var(--accent)); color:#fff; }
+    thead th { padding:12px 14px; text-align:left; font-weight:700; white-space:nowrap; }
+    tbody tr { border-bottom:1px solid var(--border); transition:.15s; }
+    tbody tr:hover { background:#f8fafc; }
+    tbody td { padding:11px 14px; vertical-align:middle; }
+    .badge {
+      display:inline-block; padding:3px 10px; border-radius:20px;
+      font-size:.75rem; font-weight:700;
+    }
+    .badge-num { background:#e0e7ff; color:var(--primary); }
+    .num-big { font-size:1rem; font-weight:800; color:var(--primary); }
+
+    /* ========== SEARCH & FILTER ========== */
+    .toolbar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; align-items:center; }
+    .search-input {
+      flex:1; min-width:180px; border:1.5px solid var(--border);
+      border-radius:9px; padding:9px 14px; font-size:.9rem; outline:none; transition:.2s;
+    }
+    .search-input:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(79,70,229,.1); }
+
+    /* ========== EMPTY STATE ========== */
+    .empty { text-align:center; padding:48px 0; color:var(--muted); }
+    .empty .icon { font-size:3rem; margin-bottom:12px; }
+    .empty p { font-size:.95rem; }
+
+    /* ========== SUCCESS PAGE ========== */
+    .success-center { text-align:center; padding:20px 0; }
+    .success-center .check { font-size:4rem; margin-bottom:16px; }
+    .success-center h2 { color:var(--success); font-size:1.6rem; }
+    .success-center p  { color:var(--muted); margin-top:8px; max-width:360px; margin-inline:auto; }
+    .success-center .num-badge {
+      display:inline-block; background:#e0e7ff; color:var(--primary);
+      border-radius:12px; padding:10px 28px; font-size:2rem; font-weight:900;
+      margin:20px 0;
+    }
+
+    /* ========== MODAL ========== */
+    .modal-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,.45);
+      display:flex; align-items:center; justify-content:center;
+      z-index:1000; opacity:0; pointer-events:none; transition:.25s;
+    }
+    .modal-overlay.open { opacity:1; pointer-events:auto; }
+    .modal {
+      background:#fff; border-radius:var(--radius); padding:28px;
+      max-width:480px; width:90%; max-height:80vh; overflow-y:auto;
+      transform:scale(.93); transition:.25s;
+    }
+    .modal-overlay.open .modal { transform:scale(1); }
+    .modal h3 { color:var(--primary); margin-bottom:16px; }
+    .info-row { display:flex; gap:8px; margin-bottom:8px; }
+    .info-label { font-weight:700; min-width:110px; color:var(--muted); font-size:.88rem; }
+    .info-value { color:var(--text); font-size:.9rem; word-break:break-word; }
+    .modal-actions { margin-top:20px; display:flex; gap:10px; justify-content:flex-end; }
+
+    /* ========== EXPORT ========== */
+    .export-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+
+    /* ========== RESPONSIVE TOPBAR ========== */
+    @media(max-width:520px){
+      .topbar { flex-direction:column; gap:12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========== TOP BAR ========== -->
+<div class="topbar">
+  <div class="brand">
+    <span class="emoji">✝️</span>
+    <span>Cadastro de Jovens – Campo</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="active" onclick="showPage('form')">📋 Formulário</button>
+    <button onclick="showPage('admin')">👥 Painel Admin</button>
+  </div>
+</div>
+
+<!-- ========== FORMULÁRIO ========== -->
+<div id="page-form" class="page active">
+  <div class="container">
+    <div id="form-section">
+      <div class="card">
+        <div class="card-header">
+          <h2>✍️ Cadastro de Jovem</h2>
+          <p>Preencha todos os campos obrigatórios para se cadastrar.</p>
+        </div>
+        <form id="youth-form" novalidate>
+          <div class="form-grid">
+
+            <div class="form-group full">
+              <label>Nome Completo <span class="req">*</span></label>
+              <input type="text" id="nome" placeholder="Ex.: Maria Oliveira dos Santos" autocomplete="name"/>
+              <span class="error-msg" id="err-nome">Por favor, informe o nome completo.</span>
+            </div>
+
+            <div class="form-group">
+              <label>Celular (WhatsApp) <span class="req">*</span></label>
+              <input type="tel" id="celular" placeholder="(00) 00000-0000" maxlength="15"/>
+              <span class="error-msg" id="err-celular">Informe um celular válido.</span>
+            </div>
+
+            <div class="form-group">
+              <label>CPF <span class="req">*</span></label>
+              <input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14"/>
+              <span class="error-msg" id="err-cpf">CPF inválido ou já cadastrado.</span>
+            </div>
+
+            <div class="form-group full">
+              <label>Endereço Completo <span class="req">*</span></label>
+              <input type="text" id="endereco" placeholder="Rua, número, bairro, cidade – UF"/>
+              <span class="error-msg" id="err-endereco">Informe o endereço completo.</span>
+            </div>
+
+            <div class="form-group full">
+              <label>Local de Congregação <span class="req">*</span></label>
+              <input type="text" id="congregacao" placeholder="Ex.: Igreja Assembleia de Deus – Bairro Centro"/>
+              <span class="error-msg" id="err-congregacao">Informe o local de congregação.</span>
+            </div>
+
+          </div><!-- /form-grid -->
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+              <span>✅</span> Enviar Cadastro
+            </button>
+            <button type="button" class="btn btn-outline" onclick="clearForm()">
+              <span>🔄</span> Limpar
+            </button>
+          </div>
+        </form>
+      </div><!-- /card -->
+
+      <!-- SHARE BOX -->
+      <div class="share-box">
+        <h3>📤 Compartilhe este formulário com os jovens</h3>
+        <p style="font-size:.85rem;color:#6d28d9;margin-bottom:12px;">
+          Copie o link abaixo e envie por WhatsApp, e-mail ou onde preferir.
+        </p>
+        <div class="share-row">
+          <input class="share-input" id="share-url" readonly value=""/>
+          <button class="copy-btn" id="copy-btn" onclick="copyLink()">📋 Copiar Link</button>
+          <a class="whatsapp-btn" id="wa-btn" href="#" target="_blank">
+            <svg width="18" height="18" viewBox="0 0 32 32" fill="white"><path d="M16 3C8.82 3 3 8.82 3 16c0 2.37.64 4.6 1.76 6.52L3 29l6.68-1.75A13 13 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm0 23.5a11 11 0 0 1-5.63-1.55l-.4-.24-4.13 1.08 1.1-3.97-.26-.42A11 11 0 1 1 16 26.5zm6.07-8.2c-.33-.17-1.97-.97-2.28-1.08-.3-.1-.53-.17-.75.17s-.86 1.08-1.05 1.3c-.19.22-.39.25-.72.08a9.1 9.1 0 0 1-2.68-1.66 10 10 0 0 1-1.85-2.3c-.2-.34 0-.52.14-.69.14-.15.33-.39.5-.58.17-.2.22-.34.33-.56.1-.22.05-.42-.02-.58-.08-.17-.75-1.8-1.02-2.46-.27-.65-.54-.56-.75-.57h-.64c-.22 0-.58.08-.89.42-.3.34-1.15 1.12-1.15 2.74s1.18 3.18 1.34 3.4c.17.22 2.32 3.54 5.62 4.97.79.34 1.4.54 1.88.69.79.25 1.5.21 2.07.13.63-.09 1.97-.8 2.24-1.58.28-.78.28-1.44.2-1.58-.09-.13-.3-.2-.63-.38z"/></svg>
+            WhatsApp
+          </a>
+        </div>
+        <p style="font-size:.8rem;color:#6d28d9;margin-top:10px;">
+          ℹ️ Cada jovem que preencher receberá um número de cadastro automático.
+        </p>
+      </div>
+    </div><!-- /form-section -->
+
+    <!-- SUCCESS SECTION -->
+    <div id="success-section" style="display:none;">
+      <div class="card">
+        <div class="success-center">
+          <div class="check">🎉</div>
+          <h2>Cadastro Realizado!</h2>
+          <p>Seu cadastro foi registrado com sucesso no sistema.</p>
+          <div class="num-badge" id="success-num">#001</div>
+          <p style="color:var(--muted);font-size:.9rem;">Este é o seu número de cadastro no campo.</p>
+          <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="newRegistration()">➕ Novo Cadastro</button>
+            <button class="btn btn-outline" onclick="showPage('admin')">👥 Ver Todos os Jovens</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ADMIN PANEL ========== -->
+<div id="page-admin" class="page">
+  <div class="container">
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="number" id="stat-total">0</div>
+        <div class="label">Total de Jovens</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="stat-congregacoes">0</div>
+        <div class="label">Congregações</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="stat-cidades">0</div>
+        <div class="label">Cidades</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>👥 Banco de Dados – Jovens Cadastrados</h2>
+        <p>Todos os jovens registrados no campo, numerados automaticamente.</p>
+      </div>
+
+      <!-- TOOLBAR -->
+      <div class="toolbar">
+        <input class="search-input" id="search-input" type="text"
+               placeholder="🔍 Buscar por nome, congregação, cidade…"
+               oninput="renderTable()"/>
+        <div class="export-row">
+          <button class="btn btn-success btn-sm" onclick="exportCSV()">📊 Exportar CSV</button>
+          <button class="btn btn-danger  btn-sm" onclick="confirmClearAll()">🗑️ Limpar Tudo</button>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="table-wrap">
+        <table id="youth-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nome Completo</th>
+              <th>Celular</th>
+              <th>CPF</th>
+              <th>Endereço</th>
+              <th>Congregação</th>
+              <th>Cadastrado em</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+          </tbody>
+        </table>
+        <div id="empty-state" class="empty" style="display:none;">
+          <div class="icon">📭</div>
+          <p>Nenhum jovem cadastrado ainda.<br>Compartilhe o formulário para começar!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL DETALHES ========== -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-content">
+    <h3>📋 Detalhes do Cadastro</h3>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TOAST ========== -->
+<div id="toast"></div>
+
+<!-- ========== SCRIPTS ========== -->
+<script>
+/* ===== STORAGE ===== */
+const KEY = 'cadastro_jovens_v1';
+function loadData()   { try{ return JSON.parse(localStorage.getItem(KEY)) || []; }catch(e){ return []; } }
+function saveData(d)  { localStorage.setItem(KEY, JSON.stringify(d)); }
+
+/* ===== PAGES ===== */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-tabs button').forEach((b,i)=>b.classList.remove('active'));
+  const idx = id==='form'?0:1;
+  document.querySelectorAll('.nav-tabs button')[idx].classList.add('active');
+  if(id==='admin') renderTable();
+}
+
+/* ===== MASKS ===== */
+document.getElementById('celular').addEventListener('input', function(){
+  let v=this.value.replace(/\D/g,'');
+  if(v.length>11) v=v.slice(0,11);
+  if(v.length>6) v=v.replace(/^(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3');
+  else if(v.length>2) v=v.replace(/^(\d{2})(\d+)/,'($1) $2');
+  this.value=v;
+});
+document.getElementById('cpf').addEventListener('input', function(){
+  let v=this.value.replace(/\D/g,'');
+  if(v.length>11) v=v.slice(0,11);
+  if(v.length>9) v=v.replace(/^(\d{3})(\d{3})(\d{3})(\d{0,2})/,'$1.$2.$3-$4');
+  else if(v.length>6) v=v.replace(/^(\d{3})(\d{3})(\d+)/,'$1.$2.$3');
+  else if(v.length>3) v=v.replace(/^(\d{3})(\d+)/,'$1.$2');
+  this.value=v;
+});
+
+/* ===== CPF VALIDATION ===== */
+function validateCPF(cpf){
+  const c=cpf.replace(/\D/g,'');
+  if(c.length!==11||/^(\d)\1+$/.test(c)) return false;
+  let s=0; for(let i=0;i<9;i++) s+=+c[i]*(10-i);
+  let r=s%11; let d1=r<2?0:11-r;
+  if(+c[9]!==d1) return false;
+  s=0; for(let i=0;i<10;i++) s+=+c[i]*(11-i);
+  r=s%11; let d2=r<2?0:11-r;
+  return +c[10]===d2;
+}
+
+/* ===== FORM SUBMIT ===== */
+document.getElementById('youth-form').addEventListener('submit',function(e){
+  e.preventDefault();
+  let ok=true;
+  function err(id,msg){ document.getElementById(id).classList.add('error');
+    const e=document.getElementById('err-'+id); e.textContent=msg; e.classList.add('show'); ok=false; }
+  function clr(id){ document.getElementById(id).classList.remove('error');
+    document.getElementById('err-'+id).classList.remove('show'); }
+
+  const nome       = document.getElementById('nome').value.trim();
+  const celular    = document.getElementById('celular').value.trim();
+  const cpf        = document.getElementById('cpf').value.trim();
+  const endereco   = document.getElementById('endereco').value.trim();
+  const congregacao= document.getElementById('congregacao').value.trim();
+
+  if(nome.length<4)   err('nome','Por favor, informe o nome completo.');         else clr('nome');
+  if(celular.replace(/\D/g,'').length<10) err('celular','Informe um celular válido.'); else clr('celular');
+
+  const cpfDigits = cpf.replace(/\D/g,'');
+  const data = loadData();
+  if(!validateCPF(cpf)){
+    err('cpf','CPF inválido. Verifique os dígitos.');
+  } else if(data.some(d=>d.cpf.replace(/\D/g,'')=== cpfDigits)){
+    err('cpf','Este CPF já está cadastrado.');
+  } else {
+    clr('cpf');
+  }
+
+  if(endereco.length<5) err('endereco','Informe o endereço completo.');    else clr('endereco');
+  if(congregacao.length<3) err('congregacao','Informe o local de congregação.'); else clr('congregacao');
+
+  if(!ok) return;
+
+  // SAVE
+  const newEntry = {
+    id: Date.now(),
+    numero: data.length+1,
+    nome, celular, cpf, endereco, congregacao,
+    dataCadastro: new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})
+  };
+  data.push(newEntry);
+  saveData(data);
+
+  // SHOW SUCCESS
+  document.getElementById('form-section').style.display='none';
+  document.getElementById('success-section').style.display='block';
+  document.getElementById('success-num').textContent = '#' + String(newEntry.numero).padStart(3,'0');
+  toast('🎉 Cadastro #'+String(newEntry.numero).padStart(3,'0')+' realizado com sucesso!','success');
+});
+
+function clearForm(){
+  document.getElementById('youth-form').reset();
+  document.querySelectorAll('.error').forEach(e=>e.classList.remove('error'));
+  document.querySelectorAll('.error-msg').forEach(e=>e.classList.remove('show'));
+}
+function newRegistration(){
+  clearForm();
+  document.getElementById('form-section').style.display='block';
+  document.getElementById('success-section').style.display='none';
+}
+
+/* ===== ADMIN TABLE ===== */
+function renderTable(){
+  const data    = loadData();
+  const query   = (document.getElementById('search-input')?.value||'').toLowerCase();
+  const filtered= data.filter(d=>
+    d.nome.toLowerCase().includes(query)||
+    d.congregacao.toLowerCase().includes(query)||
+    d.endereco.toLowerCase().includes(query)||
+    d.celular.includes(query)
+  );
+
+  // Stats
+  document.getElementById('stat-total').textContent=data.length;
+  const congs=new Set(data.map(d=>d.congregacao.toLowerCase().trim())); document.getElementById('stat-congregacoes').textContent=congs.size;
+  const cids=new Set(data.map(d=>{ const p=d.endereco.split('–'); return p[p.length-1].trim().split(' ')[0]; }));
+  document.getElementById('stat-cidades').textContent=cids.size;
+
+  const tbody=document.getElementById('table-body');
+  const empty=document.getElementById('empty-state');
+
+  if(filtered.length===0){
+    tbody.innerHTML='';
+    empty.style.display='block';
+    return;
+  }
+  empty.style.display='none';
+
+  tbody.innerHTML = filtered.map(d=>`
+    <tr>
+      <td><span class="num-big">#${String(d.numero).padStart(3,'0')}</span></td>
+      <td><strong>${escHtml(d.nome)}</strong></td>
+      <td>${escHtml(d.celular)}</td>
+      <td>${escHtml(d.cpf)}</td>
+      <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escHtml(d.endereco)}">${escHtml(d.endereco)}</td>
+      <td>${escHtml(d.congregacao)}</td>
+      <td style="white-space:nowrap;font-size:.8rem;color:var(--muted);">${escHtml(d.dataCadastro)}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-outline btn-sm" onclick="viewDetail(${d.id})">👁️ Ver</button>
+        <button class="btn btn-danger  btn-sm" onclick="deleteEntry(${d.id})" style="margin-left:4px;">🗑️</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function escHtml(str){
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ===== DETAIL MODAL ===== */
+function viewDetail(id){
+  const data=loadData(); const d=data.find(x=>x.id===id); if(!d) return;
+  document.getElementById('modal-body').innerHTML=`
+    <div style="background:#e0e7ff;border-radius:10px;padding:12px 18px;margin-bottom:16px;text-align:center;">
+      <span style="font-size:2rem;font-weight:900;color:var(--primary);">#${String(d.numero).padStart(3,'0')}</span>
+      <div style="font-size:.78rem;color:var(--muted);">Número de Cadastro</div>
+    </div>
+    ${row('Nome Completo',d.nome)}
+    ${row('Celular',d.celular)}
+    ${row('CPF',d.cpf)}
+    ${row('Endereço',d.endereco)}
+    ${row('Congregação',d.congregacao)}
+    ${row('Data de Cadastro',d.dataCadastro)}
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function row(label,value){
+  return `<div class="info-row"><span class="info-label">${label}:</span><span class="info-value">${escHtml(value)}</span></div>`;
+}
+function closeModal(e){
+  if(!e||e.target===document.getElementById('modal-overlay'))
+    document.getElementById('modal-overlay').classList.remove('open');
+}
+
+/* ===== DELETE ===== */
+function deleteEntry(id){
+  if(!confirm('Deseja remover este cadastro?')) return;
+  let data=loadData();
+  data=data.filter(d=>d.id!==id);
+  // Renumber
+  data.forEach((d,i)=>d.numero=i+1);
+  saveData(data);
+  renderTable();
+  toast('🗑️ Cadastro removido e numeração atualizada.','danger');
+}
+function confirmClearAll(){
+  if(!confirm('Atenção! Isso vai APAGAR todos os cadastros. Deseja continuar?')) return;
+  saveData([]);
+  renderTable();
+  toast('🗑️ Todos os cadastros foram removidos.','danger');
+}
+
+/* ===== EXPORT CSV ===== */
+function exportCSV(){
+  const data=loadData();
+  if(data.length===0){toast('Nenhum dado para exportar.','warning');return;}
+  const header=['#','Nome','Celular','CPF','Endereco','Congregacao','Data Cadastro'];
+  const rows=data.map(d=>[d.numero,`"${d.nome}"`,d.celular,d.cpf,`"${d.endereco}"`,`"${d.congregacao}"`,d.dataCadastro]);
+  const csv=[header.join(','),...rows.map(r=>r.join(','))].join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='jovens_cadastro.csv'; a.click();
+  toast('📊 CSV exportado com sucesso!','success');
+}
+
+/* ===== TOAST ===== */
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');
+  const icons={success:'✅',danger:'❌',warning:'⚠️'};
+  t.innerHTML=`<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  t.className='show';
+  setTimeout(()=>t.className='',3500);
+}
+
+/* ===== SHARE LINK ===== */
+(function setupShare(){
+  const url=window.location.href.split('?')[0];
+  document.getElementById('share-url').value=url;
+  const msg=encodeURIComponent('📋 *Cadastro de Jovens do Campo*\n\nOlá! Preencha seu cadastro através do link abaixo e faça parte do nosso banco de dados de jovens:\n\n'+url+'\n\n✝️ Deus abençoe!');
+  document.getElementById('wa-btn').href='https://api.whatsapp.com/send?text='+msg;
+})();
+
+function copyLink(){
+  const url=document.getElementById('share-url').value;
+  navigator.clipboard.writeText(url).then(()=>{
+    const btn=document.getElementById('copy-btn');
+    btn.textContent='✅ Copiado!'; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='📋 Copiar Link'; btn.classList.remove('copied'); },2500);
+    toast('📋 Link copiado para a área de transferência!','success');
+  });
+}
+
+/* ===== INITIAL RENDER ===== */
+renderTable();
+</script>
+</body>
+</html>
